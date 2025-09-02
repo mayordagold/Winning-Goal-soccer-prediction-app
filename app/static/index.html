@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Predictions - Smart Betting Picks</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #34495e;
+            --light-bg: #f5f7fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 5px solid var(--secondary);
+            margin-bottom: 2rem;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            min-width: 120px;
+        }
+        
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .tab i {
+            margin-right: 8px;
+        }
+        
+        .filters {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-item label {
+            font-weight: 600;
+        }
+        
+        .confidence-badge {
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .picks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .pick-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .pick-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .bet-type-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 1.2rem 1rem 1rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .match-date {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .home-team, .away-team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .vs {
+            margin: 0 0.5rem;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .pick-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 0.3rem;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .odds {
+            color: var(--success);
+        }
+        
+        .confidence {
+            display: flex;
+            align-items: center;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning) 0%, var(--success) 100%);
+            border-radius: 4px;
+        }
+        
+        .value {
+            color: var(--success);
+            font-weight: 700;
+        }
+        
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            margin-top: 0.3rem;
+        }
+        
+        .risk-low {
+            color: var(--success);
+        }
+        
+        .risk-medium {
+            color: var(--warning);
+        }
+        
+        .risk-high {
+            color: var(--danger);
+        }
+        
+        .card-footer {
+            padding: 1rem 1.5rem;
+            background-color: #f8f9fa;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .star-rating {
+            color: var(--warning);
+            font-size: 1.2rem;
+        }
+        
+        .no-picks {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .last-updated {
+            text-align: center;
+            color: #777;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .refresh-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #2980b9;
+        }
+        
+        .refresh-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .performance-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .performance-section h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .performance-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .performance-table th, 
+        .performance-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .performance-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .performance-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .positive {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .negative {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .performance-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .summary-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .summary-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .admin-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-panel h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .admin-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .admin-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        .admin-btn:hover {
+            background: #2980b9;
+        }
+        
+        .admin-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #777;
+            border-top: 1px solid #eee;
+            margin-top: 2rem;
+        }
+        
+        .disclaimer {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background-color: #fff8e1;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        @media (max-width: 768px) {
+            .picks-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .performance-table {
+                font-size: 0.85rem;
+            }
+            
+            .performance-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-futbol"></i> Winning Goals-Soccer Predictions</h1>
+            <p class="subtitle">AI-powered high-confidence picks with multiple betting options</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-bet-type="all">
+                <i class="fas fa-star"></i> All Picks
+            </div>
+            <div class="tab" data-bet-type="straight">
+                <i class="fas fa-trophy"></i> Straight Win
+            </div>
+            <div class="tab" data-bet-type="double">
+                <i class="fas fa-shield-alt"></i> Double Chance
+            </div>
+            <div class="tab" data-bet-type="dnb">
+                <i class="fas fa-handshake"></i> Draw No Bet
+            </div>
+            <div class="tab" data-bet-type="btts">
+                <i class="fas fa-exchange-alt"></i> BTTS
+            </div>
+            <div class="tab" data-bet-type="ou">
+                <i class="fas fa-chart-line"></i> Over/Under
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-item">
+                <label>Confidence Level:</label>
+                <div class="confidence-badge">70% - 100%</div>
+            </div>
+            <div class="filter-item">
+                <label>Odds Range:</label>
+                <div class="confidence-badge">1.60 - 2.30</div>
+            </div>
+            <div class="filter-item">
+                <label>Max Picks:</label>
+                <div class="confidence-badge">10</div>
+            </div>
+        </div>
+
+        <div class="last-updated">
+            <span>Last updated: <span id="update-time">Loading...</span></span>
+            <button class="refresh-btn" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+
+        <div class="picks-container" id="picks-container">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <div class="performance-section">
+            <h2><i class="fas fa-chart-bar"></i> Performance Record</h2>
+            <div class="performance-table-container">
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Match</th>
+                            <th>Pick</th>
+                            <th>Odds</th>
+                            <th>Stake</th>
+                            <th>Result</th>
+                            <th>Profit/Loss</th>
+                        </tr>
+                    </thead>
+                    <tbody id="performance-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">
+                                <div class="loading">
+                                    <div class="spinner"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="performance-summary">
+                <div class="summary-card">
+                    <div class="summary-label">Total Bets</div>
+                    <div class="summary-value" id="total-bets">0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Win Rate</div>
+                    <div class="summary-value" id="win-rate">0%</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Total Profit</div>
+                    <div class="summary-value" id="total-profit">0 units</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">ROI</div>
+                    <div class="summary-value" id="roi">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="admin-panel">
+            <h2><i class="fas fa-cog"></i> Admin Panel</h2>
+            <div class="admin-buttons">
+                <button class="admin-btn" id="seed-data-btn">
+                    <i class="fas fa-database"></i> Seed Sample Data
+                </button>
+                <button class="admin-btn" id="clear-data-btn">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <div class="disclaimer">
+                <p><strong>Disclaimer:</strong> This application provides soccer predictions for informational purposes only. Betting involves financial risk and may be addictive. Please gamble responsibly and only with money you can afford to lose. Must be 18+ to use betting services.</p>
+            </div>
+            <p>© 2025 Winning Goals-Soccer Predictions | Designed by: Olumayowa Oginni</p>
+        </footer>
+    </div>
+
+    <script>
+        // API configuration
+        const API_BASE_URL = window.location.origin + '/api';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set last updated time
+            updateTimestamp();
+            
+            // Add event listener to refresh button
+            document.getElementById('refresh-btn').addEventListener('click', function() {
+                refreshAllData();
+            });
+            
+            // Add event listeners to tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const betType = this.dataset.betType;
+                    renderPicks(betType);
+                });
+            });
+            
+            // Add event listeners to admin buttons
+            document.getElementById('seed-data-btn').addEventListener('click', function() {
+                seedSampleData();
+            });
+            
+            document.getElementById('clear-data-btn').addEventListener('click', function() {
+                clearAllData();
+            });
+            
+            // Initial data load
+            refreshAllData();
+        });
+
+        function updateTimestamp() {
+            document.getElementById('update-time').textContent = new Date().toLocaleString();
+        }
+
+        async function refreshAllData() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Refreshing...';
+            
+            try {
+                await Promise.all([
+                    renderPicks(document.querySelector('.tab.active').dataset.betType),
+                    renderPerformanceTable()
+                ]);
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+                showError('Failed to refresh data. Please try again.');
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                updateTimestamp();
+            }
+        }
+
+        async function fetchPredictions(betType = 'all') {
+            try {
+                const response = await fetch(`${API_BASE_URL}/predictions?bet_type=${betType}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data.data : [];
+            } catch (error) {
+                console.error('Error fetching predictions:', error);
+                showError('Failed to load predictions. Using sample data instead.');
+                // Return sample data as fallback
+                return getSamplePredictions().filter(pick => 
+                    pick.confidence >= 70 && 
+                    pick.odds >= 1.60 && 
+                    pick.odds <= 2.30
+                );
+            }
+        }
+
+        async function fetchPerformance() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/performance`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data : { records: [], metrics: {} };
+            } catch (error) {
+                console.error('Error fetching performance data:', error);
+                showError('Failed to load performance data. Using sample data instead.');
+                // Return sample data as fallback
+                return {
+                    records: getSamplePerformanceData(),
+                    metrics: calculatePerformanceMetrics(getSamplePerformanceData())
+                };
+            }
+        }
+
+        async function seedSampleData() {
+            const seedBtn = document.getElementById('seed-data-btn');
+            seedBtn.disabled = true;
+            seedBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Seeding Data...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/seed_data`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('Sample data seeded successfully!');
+                    // Refresh the data
+                    refreshAllData();
+                } else {
+                    showError('Failed to seed data: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error seeding data:', error);
+                showError('Failed to seed data. Please try again.');
+            } finally {
+                seedBtn.disabled = false;
+                seedBtn.innerHTML = '<i class="fas fa-database"></i> Seed Sample Data';
+            }
+        }
+
+        async function clearAllData() {
+            if (!confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                return;
+            }
+            
+            const clearBtn = document.getElementById('clear-data-btn');
+            clearBtn.disabled = true;
+            clearBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Clearing...';
+            
+            try {
+                // This would call a clear_data endpoint if implemented
+                // For now, we'll just show a message
+                showSuccess('Clear data functionality would be implemented here.');
+            } catch (error) {
+                console.error('Error clearing data:', error);
+                showError('Failed to clear data. Please try again.');
+            } finally {
+                clearBtn.disabled = false;
+                clearBtn.innerHTML = '<i class="fas fa-trash"></i> Clear All Data';
+            }
+        }
+
+        async function renderPicks(betType) {
+            const picksContainer = document.getElementById('picks-container');
+            picksContainer.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            
+            const picks = await fetchPredictions(betType);
+            
+            picksContainer.innerHTML = '';
+            
+            if (picks.length === 0) {
+                picksContainer.innerHTML = `
+                    <div class="no-picks">
+                        <h2><i class="fas fa-search"></i> No value bets found</h2>
+                        <p>There are no matches meeting the current filters at this time.</p>
+                        <p>Please check back later or try different filters.</p>
+                    </div>
+                `;
+            } else {
+                picks.forEach(pick => {
+                    const stars = calculateStars(pick.confidence);
+                    const pickElement = createPickElement(pick, stars);
+                    picksContainer.innerHTML += pickElement;
+                });
+            }
+        }
+
+        async function renderPerformanceTable() {
+            const performanceBody = document.getElementById('performance-body');
+            performanceBody.innerHTML = '<tr><td colspan="7" style="text-align: center;"><div class="loading"><div class="spinner"></div></div></td></tr>';
+            
+            const performanceData = await fetchPerformance();
+            const records = performanceData.records || [];
+            const metrics = performanceData.metrics || {};
+            
+            performanceBody.innerHTML = '';
+            
+            if (records.length === 0) {
+                performanceBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            No performance records available yet.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                records.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${formatDate(item.date)}</td>
+                        <td>${item.match}</td>
+                        <td>${item.pick}</td>
+                        <td>${item.odds.toFixed(2)}</td>
+                        <td>${item.stake} unit</td>
+                        <td class="${item.result === 'won' ? 'positive' : item.result === 'lost' ? 'negative' : ''}">${item.result}</td>
+                        <td class="${item.profit >= 0 ? 'positive' : 'negative'}">${item.profit >= 0 ? '+' : ''}${item.profit.toFixed(2)} units</td>
+                    `;
+                    
+                    performanceBody.appendChild(row);
+                });
+            }
+            
+            // Update summary metrics
+            document.getElementById('total-bets').textContent = metrics.totalBets || 0;
+            document.getElementById('win-rate').textContent = `${metrics.winRate || 0}%`;
+            document.getElementById('total-profit').textContent = `${metrics.totalProfit >= 0 ? '+' : ''}${(metrics.totalProfit || 0).toFixed(2)} units`;
+            document.getElementById('roi').textContent = `${metrics.roi || 0}%`;
+        }
+
+        function calculateStars(confidence) {
+            if (confidence >= 80) return '★★★★★';
+            if (confidence >= 75) return '★★★★☆';
+            if (confidence >= 70) return '★★★☆☆';
+            return '★★☆☆☆';
+        }
+
+        function createPickElement(pick, stars) {
+            const riskClass = `risk-${pick.risk}`;
+            const riskText = pick.risk.charAt(0).toUpperCase() + pick.risk.slice(1);
+            
+            return `
+                <div class="pick-card" data-bet-type="${pick.betType}">
+                    <div class="bet-type-badge">${getBetTypeLabel(pick.betType)}</div>
+                    <div class="card-header">
+                        <div class="league">${pick.league}</div>
+                        <div class="match-date">${formatDate(pick.date)}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="teams">
+                            <div class="home-team">
+                                <div class="team-logo">${pick.homeTeam.substring(0, 3)}</div>
+                                <span>${pick.homeTeam}</span>
+                            </div>
+                            <div class="vs">vs</div>
+                            <div class="away-team">
+                                <div class="team-logo">${pick.awayTeam.substring(0, 3)}</div>
+                                <span>${pick.awayTeam}</span>
+                            </div>
+                        </div>
+                        <div class="pick-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Pick</span>
+                                <span class="detail-value">${getPickText(pick.pick, pick.betType)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Odds</span>
+                                <span class="detail-value odds">${pick.odds.toFixed(2)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Confidence</span>
+                                <span class="detail-value">${pick.confidence}%</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: ${pick.confidence}%"></div>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Value</span>
+                                <span class="detail-value value">+${pick.value}%</span>
+                                <div class="risk-indicator ${riskClass}">
+                                    <i class="fas fa-${pick.risk === 'low' ? 'shield-alt' : pick.risk === 'medium' ? 'balance-scale' : 'exclamation-triangle'}"></i>
+                                    ${riskText} Risk
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="star-rating">${stars}</div>
+                        <div class="confidence-badge">${pick.confidence}% Confident</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getBetTypeLabel(betType) {
+            const labels = {
+                'straight': 'Straight',
+                'double': 'Double Chance',
+                'dnb': 'Draw No Bet',
+                'btts': 'BTTS',
+                'ou': 'O/U'
+            };
+            return labels[betType] || betType;
+        }
+
+        function getPickText(pick, betType) {
+            if (betType === 'double') {
+                const pickMap = {
+                    '1X': 'Home Win or Draw',
+                    '12': 'Home Win or Away Win',
+                    'X2': 'Draw or Away Win'
+                };
+                return pickMap[pick] || pick;
+            } else if (betType === 'dnb') {
+                return pick === 'DNB 1' ? 'Home Win (DNB)' : 'Away Win (DNB)';
+            } else if (betType === 'btts') {
+                return pick === 'BTTS Yes' ? 'Both Teams to Score: Yes' : 'Both Teams to Score: No';
+            } else if (betType === 'ou') {
+                return pick.includes('Over') ? `${pick} Goals` : `${pick} Goals`;
+            } else {
+                const pickMap = {
+                    '1': 'Home Win',
+                    '2': 'Away Win',
+                    'X': 'Draw'
+                };
+                return pickMap[pick] || pick;
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    return dateString;
+                }
+                
+                const options = { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                return date.toLocaleDateString('en-US', options);
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        function showError(message) {
+            // Create a temporary error message
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--danger);
+                color: white;
+                padding: 1rem;
+                border-radius: 4px;
+                z-index: 1000;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            `;
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            
+            document.body.appendChild(errorDiv);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                if (document.body.contains(errorDiv)) {
+                    document.body.removeChild(errorDiv);
+                }
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            // Create a temporary success message
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success);
+                color: white;
+                padding: 1rem;
+                border-radius: 4px;
+                z-index: 1000;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            `;
+            successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            
+            document.body.appendChild(successDiv);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                if (document.body.contains(successDiv)) {
+                    document.body.removeChild(successDiv);
+                }
+            }, 5000);
+        }
+
+        // Sample data for fallback
+        function getSamplePredictions() {
+            return [
+                {
+                    id: 1,
+                    date: new Date(Date.now() + 24*60*60*1000).toISOString(),
+                    homeTeam: "Man City",
+                    awayTeam: "Leeds",
+                    pick: "1",
+                    betType: "straight",
+                    odds: 1.65,
+                    confidence: 72,
+                    value: 5.8,
+                    league: "Premier League",
+                    risk: "low"
+                },
+                {
+                    id: 2,
+                    date: new Date(Date.now() + 24*60*60*1000).toISOString(),
+                    homeTeam: "Barcelona",
+                    awayTeam: "Getafe",
+                    pick: "1X",
+                    betType: "double",
+                    odds: 1.45,
+                    confidence: 85,
+                    value: 4.7,
+                    league: "La Liga",
+                    risk: "low"
+                },
+                {
+                    id: 3,
+                    date: new Date(Date.now() + 24*60*60*1000).toISOString(),
+                    homeTeam: "Bayern Munich",
+                    awayTeam: "Stuttgart",
+                    pick: "Over 2.5",
+                    betType: "ou",
+                    odds: 1.80,
+                    confidence: 75,
+                    value: 6.2,
+                    league: "Bundesliga",
+                    risk: "medium"
+                }
+            ];
+        }
+
+        function getSamplePerformanceData() {
+            return [
+                { date: new Date(Date.now() - 5*24*60*60*1000).toISOString(), match: "Liverpool vs Brentford", pick: "1", odds: 1.70, stake: 1, result: "won", profit: 0.70 },
+                { date: new Date(Date.now() - 6*24*60*60*1000).toISOString(), match: "AC Milan vs Udinese", pick: "1X", odds: 1.55, stake: 1, result: "won", profit: 0.55 },
+                { date: new Date(Date.now() - 7*24*60*60*1000).toISOString(), match: "Dortmund vs Bayern", pick: "Over 2.5", odds: 1.65, stake: 1, result: "won", profit: 0.65 }
+            ];
+        }
+
+        function calculatePerformanceMetrics(records) {
+            const totalBets = records.length;
+            const wins = records.filter(r => r.result === 'won').length;
+            const totalStake = records.reduce((sum, r) => sum + r.stake, 0);
+            const totalProfit = records.reduce((sum, r) => sum + r.profit, 0);
+            
+            const winRate = totalBets > 0 ? (wins / totalBets * 100) : 0;
+            const roi = totalStake > 0 ? (totalProfit / totalStake * 100) : 0;
+            
+            return {
+                totalBets,
+                wins,
+                losses: totalBets - wins,
+                winRate: Math.round(winRate * 10) / 10,
+                totalProfit: Math.round(totalProfit * 100) / 100,
+                roi: Math.round(roi * 10) / 10
+            };
+        }
+    </script>
+</body>
+</html>
